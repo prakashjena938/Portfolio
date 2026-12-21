@@ -1,3 +1,29 @@
+/* Navbar: profile photo glides into the bar when the big photo scrolls away; highlight current section */
+(function () {
+  var bar = document.querySelector(".top");
+  var photo = document.querySelector(".photo img");
+  if (bar && photo && "IntersectionObserver" in window) {
+    new IntersectionObserver(function (e) {
+      bar.classList.toggle("scrolled", !e[0].isIntersecting);
+    }, { rootMargin: "-70px 0px 0px 0px" }).observe(photo);
+  }
+
+  var links = document.querySelectorAll(".top nav a");
+  if (!("IntersectionObserver" in window)) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute("href").slice(1)] = a; });
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (en) {
+      if (en.isIntersecting && map[en.target.id]) {
+        links.forEach(function (a) { a.classList.remove("active"); a.removeAttribute("aria-current"); });
+        map[en.target.id].classList.add("active");
+        map[en.target.id].setAttribute("aria-current", "true");
+      }
+    });
+  }, { rootMargin: "-45% 0px -50% 0px" });
+  Object.keys(map).forEach(function (id) { var s = document.getElementById(id); if (s) io.observe(s); });
+})();
+
 /* Render projects from js/projects.js */
 (function () {
   var grid = document.getElementById("project-grid");
